@@ -1,0 +1,101 @@
+@model StokTakipSistemi.Models.Parca
+
+@{
+    ViewData["Title"] = "Parça Detayı";
+}
+
+<div class="mb-4">
+    <div class="page-title">Parça Detayı</div>
+    <div class="page-subtitle">Parçaya ait tüm bilgiler görüntüleniyor.</div>
+</div>
+
+<div class="content-card">
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="label-title">Parça Kodu</div>
+            <div class="fs-5 fw-semibold">@Model.ParcaKodu</div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="label-title">Parça Adı</div>
+            <div class="fs-5 fw-semibold">@Model.ParcaAdi</div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="label-title">Kategori</div>
+            <div>@(Model.Kategori?.KategoriAdi ?? "-")</div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="label-title">Tedarikçi</div>
+            <div>@(Model.Tedarikci?.FirmaAdi ?? "-")</div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="label-title">Depo</div>
+            <div>@(Model.Depo?.DepoAdi ?? "-")</div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="label-title">Stok Miktarı</div>
+            <div>@Model.StokMiktari @Model.BirimTipi</div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="label-title">Kritik Eşik</div>
+            <div>@Model.KritikEsik</div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="label-title">Birim Fiyat</div>
+            <div>@Model.BirimFiyat ₺</div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="label-title">Raf Konumu</div>
+            <div>@(string.IsNullOrWhiteSpace(Model.RafKonumu) ? "-" : Model.RafKonumu)</div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="label-title">Depo</div>
+        </div>
+
+        <div class="col-md-6">
+        <div class="label-title">Durum</div>
+        <div>
+            @if (!Model.AktifMi)
+            {
+                <span class="badge-soft-danger">Pasif</span>
+            }
+            else if (Model.StokMiktari == 0)
+            {
+                <span class="badge-soft-danger">Stok Yok</span>
+            }
+            else if (Model.StokMiktari <= Model.KritikEsik)
+            {
+                <span class="badge-soft-warning">Kritik</span>
+            }
+            else
+            {
+                <span class="badge-soft-success">Normal</span>
+            }
+        </div>
+    </div>
+
+        <div class="col-12">
+            <div class="label-title">Açıklama</div>
+            <div>@(string.IsNullOrWhiteSpace(Model.Aciklama) ? "-" : Model.Aciklama)</div>
+        </div>
+    </div>
+
+    <hr class="my-4" />
+
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.ParcaID" class="btn btn-warning text-white">
+            <i class="bi bi-pencil-square me-1"></i> Düzenle
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Listeye Dön
+        </a>
+    </div>
+</div>

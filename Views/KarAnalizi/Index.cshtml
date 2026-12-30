@@ -1,0 +1,321 @@
+@model StokTakipSistemi.ViewModels.KarAnaliziViewModel
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Kâr Analizi";
+
+    var grafikEtiketlerJson = JsonSerializer.Serialize(Model.GrafikEtiketleri);
+    var grafikSatisJson = JsonSerializer.Serialize(Model.GrafikSatisFiyatlari);
+    var grafikMaliyetJson = JsonSerializer.Serialize(Model.GrafikMaliyetler);
+    var grafikKarJson = JsonSerializer.Serialize(Model.GrafikKarlar);
+    var grafikMarjJson = JsonSerializer.Serialize(Model.GrafikMarjlar);
+
+    var exportQuery = $"baslangic={Model.BaslangicTarihi?.ToString("yyyy-MM-dd")}&bitis={Model.BitisTarihi?.ToString("yyyy-MM-dd")}&durum={Model.DurumFiltresi}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <div class="page-title">Kâr Analizi</div>
+        <div class="page-subtitle">Üretilen sistemlerin kârlılığını analiz edin ve raporlayın.</div>
+    </div>
+    @if (Model.SistemKarlari.Any())
+    {
+        <div class="d-flex gap-2">
+            <a href="/KarAnalizi/ExportExcel?@exportQuery" class="btn btn-outline-success">
+                <i class="bi bi-file-earmark-spreadsheet me-1"></i> Excel
+            </a>
+            <a href="/KarAnalizi/ExportPdf?@exportQuery" class="btn btn-outline-danger">
+                <i class="bi bi-file-earmark-pdf me-1"></i> PDF
+            </a>
+        </div>
+    }
+</div>
+
+<div class="content-card mb-4">
+    <form method="get" asp-action="Index" class="row g-3">
+        <div class="col-md-3">
+            <label class="label-title">Başlangıç Tarihi</label>
+            <input type="date" name="baslangic" value="@ViewBag.Baslangic" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <label class="label-title">Bitiş Tarihi</label>
+            <input type="date" name="bitis" value="@ViewBag.Bitis" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <label class="label-title">Durum</label>
+            <select name="durum" class="form-select" asp-items="ViewBag.DurumListesi">
+                <option value="">Tüm Durumlar</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex align-items-end gap-2">
+            <button type="submit" class="btn btn-dark w-100">
+                <i class="bi bi-search me-1"></i> Filtrele
+            </button>
+        </div>
+        <div class="col-md-1 d-flex align-items-end">
+            <a asp-action="Index" class="btn btn-outline-secondary w-100">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </a>
+        </div>
+    </form>
+</div>
+
+@if (!Model.SistemKarlari.Any())
+{
+    <div class="content-card">
+        <div class="empty-state">
+            <i class="bi bi-graph-up-arrow"></i>
+            <h5>Veri bulunamadı</h5>
+            <p>Seçilen filtre için kayıt bulunmuyor. Önce sistem üretin veya filtreyi genişletin.</p>
+        </div>
+    </div>
+}
+else
+{
+    <!-- Özet Kartlar -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card border-start border-primary border-4">
+                <div class="card-body">
+                    <div class="text-muted small mb-1">Toplam Satış Tutarı</div>
+                    <div class="fs-3 fw-bold">@Model.ToplamSatisTutari.ToString("N2")</div>
+                    <div class="text-muted small">TRY</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card border-start border-warning border-4">
+                <div class="card-body">
+                    <div class="text-muted small mb-1">Toplam Üretim Maliyeti</div>
+                    <div class="fs-3 fw-bold">@Model.ToplamMaliyet.ToString("N2")</div>
+                    <div class="text-muted small">TRY</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card border-start @(Model.ToplamKar >= 0 ? "border-success" : "border-danger") border-4">
+                <div class="card-body">
+                    <div class="text-muted small mb-1">Net Kâr</div>
+                    <div class="fs-3 fw-bold @(Model.ToplamKar >= 0 ? "text-success" : "text-danger")">
+                        @(Model.ToplamKar >= 0 ? "+" : "")@Model.ToplamKar.ToString("N2")
+                    </div>
+                    <div class="text-muted small">TRY</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card border-start border-info border-4">
+                <div class="card-body">
+                    <div class="text-muted small mb-1">Ortalama Kâr Marjı</div>
+                    <div class="fs-3 fw-bold">%@Model.OrtalamaKarMarji.ToString("N1")</div>
+                    <div class="text-muted small">@Model.SistemKarlari.Count sistem üzerinden</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- En Kârlı / En Az Kârlı -->
+    @if (Model.EnKarliSistem != null || Model.EnAzKarliSistem != null)
+    {
+        <div class="row g-3 mb-4">
+            @if (Model.EnKarliSistem != null)
+            {
+                <div class="col-md-6">
+                    <div class="content-card border-start border-success border-3">
+                        <div class="text-muted small mb-1"><i class="bi bi-trophy me-1"></i>En Kârlı Sistem</div>
+                        <div class="fw-bold">@Model.EnKarliSistem.Sistem.SistemAdi</div>
+                        <div class="text-success fs-5 fw-bold">
+                            +@Model.EnKarliSistem.BirimKar.ToString("N2") TRY
+                            <span class="text-muted fs-6 fw-normal">(%@Model.EnKarliSistem.KarMarji.ToString("N1") marj)</span>
+                        </div>
+                    </div>
+                </div>
+            }
+            @if (Model.EnAzKarliSistem != null)
+            {
+                <div class="col-md-6">
+                    <div class="content-card border-start border-danger border-3">
+                        <div class="text-muted small mb-1"><i class="bi bi-graph-down me-1"></i>En Az Kârlı Sistem</div>
+                        <div class="fw-bold">@Model.EnAzKarliSistem.Sistem.SistemAdi</div>
+                        <div class="@(Model.EnAzKarliSistem.BirimKar >= 0 ? "text-warning" : "text-danger") fs-5 fw-bold">
+                            @(Model.EnAzKarliSistem.BirimKar >= 0 ? "+" : "")@Model.EnAzKarliSistem.BirimKar.ToString("N2") TRY
+                            <span class="text-muted fs-6 fw-normal">(%@Model.EnAzKarliSistem.KarMarji.ToString("N1") marj)</span>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <!-- Grafikler -->
+    @if (Model.SistemKarlari.Count > 1)
+    {
+        <div class="row g-4 mb-4">
+            <div class="col-md-7">
+                <div class="content-card">
+                    <h6 class="fw-bold mb-3">Satış Fiyatı vs. Maliyet Karşılaştırması</h6>
+                    <canvas id="satisMaliyetChart" height="250"></canvas>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <div class="content-card">
+                    <h6 class="fw-bold mb-3">Kâr Marjı (%) — Sisteme Göre</h6>
+                    <canvas id="marjChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Detay Tablosu -->
+    <div class="content-card">
+        <h6 class="fw-bold mb-3"><i class="bi bi-table me-2"></i>Sistem Bazında Kâr Detayı</h6>
+        <div class="table-responsive table-modern">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Sistem Adı</th>
+                        <th>Üretim Tarihi</th>
+                        <th>Durum</th>
+                        <th>Toplam Maliyet</th>
+                        <th>Satış Fiyatı</th>
+                        <th>Birim Kâr</th>
+                        <th>Kâr Marjı</th>
+                        <th>Mark-Up</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model.SistemKarlari)
+                    {
+                        string durumClass = d.Sistem.Durum switch
+                        {
+                            "Satıldı" => "badge-soft-success",
+                            "İptal" => "badge-soft-danger",
+                            "Stokta" => "badge-soft-warning",
+                            _ => "badge badge-secondary"
+                        };
+
+                        <tr>
+                            <td class="fw-semibold">@d.Sistem.SistemAdi</td>
+                            <td>@d.Sistem.UretimTarihi.ToString("dd.MM.yyyy")</td>
+                            <td><span class="@durumClass">@d.Sistem.Durum</span></td>
+                            <td>@d.Sistem.ToplamMaliyet.ToString("N2") TRY</td>
+                            <td>
+                                @if (d.Sistem.SatisFiyati > 0)
+                                {
+                                    @d.Sistem.SatisFiyati.ToString("N2")
+                                    <span class="text-muted small"> @d.Sistem.ParaBirimi</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td class="fw-semibold @(d.BirimKar >= 0 ? "text-success" : "text-danger")">
+                                @(d.BirimKar >= 0 ? "+" : "")@d.BirimKar.ToString("N2")
+                            </td>
+                            <td>
+                                @if (d.Sistem.SatisFiyati > 0)
+                                {
+                                    <span class="@(d.KarMarji >= 20 ? "text-success" : d.KarMarji >= 0 ? "text-warning" : "text-danger")">
+                                        %@d.KarMarji.ToString("N1")
+                                    </span>
+                                }
+                                else { <span class="text-muted">—</span> }
+                            </td>
+                            <td>
+                                @if (d.Sistem.SatisFiyati > 0)
+                                {
+                                    <text>%@d.MarkUp.ToString("N1")</text>
+                                }
+                                else { <span class="text-muted">—</span> }
+                            </td>
+                            <td>
+                                <a asp-controller="UretilenSistemler" asp-action="Details"
+                                   asp-route-id="@d.Sistem.UretilenSistemID"
+                                   class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    @if (Model.SistemKarlari.Count > 1)
+    {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+        <script>
+            const etiketler = @Html.Raw(grafikEtiketlerJson);
+            const satisFiyatlari = @Html.Raw(grafikSatisJson);
+            const maliyetler = @Html.Raw(grafikMaliyetJson);
+            const karlar = @Html.Raw(grafikKarJson);
+            const marjlar = @Html.Raw(grafikMarjJson);
+
+            // Satış vs Maliyet grouped bar chart
+            new Chart(document.getElementById('satisMaliyetChart'), {
+                type: 'bar',
+                data: {
+                    labels: etiketler,
+                    datasets: [
+                        {
+                            label: 'Satış Fiyatı (TRY)',
+                            data: satisFiyatlari,
+                            backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                            borderColor: 'rgba(59, 130, 246, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Toplam Maliyet (TRY)',
+                            data: maliyetler,
+                            backgroundColor: 'rgba(251, 146, 60, 0.7)',
+                            borderColor: 'rgba(251, 146, 60, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'top' } },
+                    scales: {
+                        x: { ticks: { maxRotation: 30, font: { size: 11 } } },
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+
+            // Kâr Marjı bar chart
+            new Chart(document.getElementById('marjChart'), {
+                type: 'bar',
+                data: {
+                    labels: etiketler,
+                    datasets: [{
+                        label: 'Kâr Marjı (%)',
+                        data: marjlar,
+                        backgroundColor: marjlar.map(m =>
+                            m >= 20 ? 'rgba(34, 197, 94, 0.7)' :
+                            m >= 0  ? 'rgba(234, 179, 8, 0.7)' :
+                                      'rgba(239, 68, 68, 0.7)'),
+                        borderColor: marjlar.map(m =>
+                            m >= 20 ? 'rgb(22, 163, 74)' :
+                            m >= 0  ? 'rgb(202, 138, 4)' :
+                                      'rgb(220, 38, 38)'),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { maxRotation: 30, font: { size: 11 } } },
+                        y: { ticks: { callback: v => '%' + v } }
+                    }
+                }
+            });
+        </script>
+    }
+}

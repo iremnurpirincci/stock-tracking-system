@@ -1,0 +1,101 @@
+@model StokTakipSistemi.Models.UretilenSistem
+
+@{
+    ViewData["Title"] = "Sistemi Sil";
+    var parcalarIadeEdildi = Model.ParcalarIadeEdildi;
+}
+
+<div class="mb-4">
+    <div class="page-title">Sistemi Sil</div>
+    <div class="page-subtitle">Bu işlem sistemi pasife alır; geçmiş kayıtlar korunur.</div>
+</div>
+
+<div class="content-card mb-4">
+    <div class="alert alert-warning mb-4">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        <strong>"@Model.SistemAdi"</strong> sistemini silmek üzeresiniz.
+        Bu sistem pasife alınır; üretim ve stok geçmişi korunur.
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <table class="table table-borderless mb-0">
+                <tr>
+                    <td class="text-muted" style="width:160px">Sistem Adı</td>
+                    <td class="fw-semibold">@Model.SistemAdi</td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Üretim Tarihi</td>
+                    <td>@Model.UretimTarihi.ToString("dd.MM.yyyy")</td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Toplam Maliyet</td>
+                    <td>@Model.ToplamMaliyet.ToString("N2") TRY</td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Satış Fiyatı</td>
+                    <td>
+                        @(Model.SatisFiyati > 0
+                            ? $"{Model.SatisFiyati.ToString("N2")} {Model.ParaBirimi}"
+                            : "—")
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Durum</td>
+                    <td>@Model.Durum</td>
+                </tr>
+            </table>
+        </div>
+
+        @if (Model.SistemParcalar != null && Model.SistemParcalar.Any())
+        {
+            <div class="col-md-6">
+                <h6 class="fw-semibold mb-2">Kullanılan Parçalar</h6>
+                <ul class="list-group list-group-flush">
+                    @foreach (var sp in Model.SistemParcalar)
+                    {
+                        <li class="list-group-item px-0">
+                            <span class="fw-semibold">@(sp.Parca?.ParcaAdi ?? "—")</span>
+                            — @sp.Adet adet × @sp.BirimMaliyet.ToString("N2") TRY
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+
+    <form asp-action="Delete" method="post">
+        <input type="hidden" name="id" value="@Model.UretilenSistemID" />
+
+        @if (!parcalarIadeEdildi)
+        {
+            <div class="alert alert-info mb-3">
+                <div class="form-check">
+                    <input type="checkbox" name="iadeEt" value="true" id="iadeEtCheck" class="form-check-input" />
+                    <label for="iadeEtCheck" class="form-check-label fw-semibold">
+                        Parçaları stoğa iade et
+                    </label>
+                </div>
+                <div class="small text-secondary mt-1">
+                    İşaretlenirse, bu sistemde kullanılan parçalar stoğa geri eklenir ve Stok Hareketleri'ne "İade" kaydı düşülür.
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-secondary py-2 mb-3">
+                <i class="bi bi-check-circle me-2"></i>
+                Bu sistemin parçaları daha önce stoğa iade edilmiştir.
+            </div>
+        }
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash me-1"></i> Evet, Sil (Pasife Al)
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Vazgeç
+            </a>
+        </div>
+    </form>
+</div>

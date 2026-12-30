@@ -1,0 +1,250 @@
+﻿@model StokTakipSistemi.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="mb-4">
+    <div class="page-title">Dashboard</div>
+@*     <div class="page-subtitle">Otomotiv parça stok yönetim sistemine genel bakış.</div> *@</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4 col-xl-2">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Toplam Parça</div>
+                <div class="fs-3 fw-bold">@Model.ToplamParcaSayisi</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 col-xl-2">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Kategori</div>
+                <div class="fs-3 fw-bold">@Model.ToplamKategoriSayisi</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 col-xl-2">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Tedarikçi</div>
+                <div class="fs-3 fw-bold">@Model.ToplamTedarikciSayisi</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 col-xl-2">
+        <div class="card stat-card h-100 border-start border-4 border-warning">
+            <div class="card-body">
+                <div class="text-muted small">Kritik Stok</div>
+                <div class="fs-3 fw-bold text-warning">@Model.KritikStokSayisi</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 col-xl-2">
+        <div class="card stat-card h-100 border-start border-4 border-danger">
+            <div class="card-body">
+                <div class="text-muted small">Stokta Yok</div>
+                <div class="fs-3 fw-bold text-danger">@Model.StoktaOlmayanSayisi</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 col-xl-2">
+        <div class="card stat-card h-100 border-start border-4 border-secondary">
+            <div class="card-body">
+                <div class="text-muted small">Pasif Parça</div>
+                <div class="fs-3 fw-bold text-secondary">@Model.PasifParcaSayisi</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="content-card h-100">
+            <h5 class="mb-3">Stok Durumu Dağılımı</h5>
+            <canvas id="stokDurumuChart"></canvas>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="content-card h-100">
+            <h5 class="mb-3">Kategori Bazlı Parça Sayısı</h5>
+            <canvas id="kategoriChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="content-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Kritik Stoktaki Parçalar</h5>
+                <a asp-controller="Parcalar" asp-action="Index" class="btn btn-sm btn-outline-secondary">Tümünü Gör</a>
+            </div>
+
+
+
+            @if (Model.KritikParcalar == null || !Model.KritikParcalar.Any())
+            {
+                <div class="empty-state py-3">
+                    <i class="bi bi-check-circle"></i>
+                    <p class="mb-0">Kritik stokta parça bulunmuyor.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive table-modern">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Parça</th>
+                                <th>Stok</th>
+                                <th>Kritik Eşik</th>
+                                <th>Durum</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var parca in Model.KritikParcalar)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">@parca.ParcaAdi</div>
+                                        <div class="small text-muted">@parca.ParcaKodu</div>
+                                    </td>
+                                    <td>@parca.StokMiktari @parca.BirimTipi</td>
+                                    <td>@parca.KritikEsik</td>
+                                    <td>
+                                        <span class="badge-soft-warning">
+                                            <i class="bi bi-exclamation-triangle-fill me-1"></i>Kritik
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="content-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Son Stok Hareketleri</h5>
+                <a asp-controller="StokHareketleri" asp-action="Index" class="btn btn-sm btn-outline-secondary">Tümünü Gör</a>
+            </div>
+
+            @if (Model.SonStokHareketleri == null || !Model.SonStokHareketleri.Any())
+            {
+                <div class="empty-state py-3">
+                    <i class="bi bi-arrow-left-right"></i>
+                    <p class="mb-0">Henüz stok hareketi bulunmuyor.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive table-modern">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Tarih</th>
+                                <th>Parça</th>
+                                <th>İşlem</th>
+                                <th>Miktar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var hareket in Model.SonStokHareketleri)
+                            {
+                                var girisMi = hareket.HareketTipi == "Giriş" || hareket.HareketTipi == "İade";
+
+                                <tr>
+                                    <td>@hareket.HareketTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>@(hareket.Parca?.ParcaAdi ?? "-")</td>
+                                    <td>@hareket.HareketTipi</td>
+                                    <td>
+                                        @if (girisMi)
+                                        {
+                                            <span class="text-success fw-bold">+@hareket.Miktar</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-danger fw-bold">-@hareket.Miktar</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const stokDurumuCtx = document.getElementById('stokDurumuChart');
+
+        new Chart(stokDurumuCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Normal', 'Kritik', 'Stok Yok', 'Pasif'],
+                datasets: [{
+                    data: [
+                        @Model.NormalStokSayisi,
+                        @Model.KritikStokSayisi,
+                        @Model.StoktaOlmayanSayisi,
+                        @Model.PasifParcaSayisi
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        const kategoriCtx = document.getElementById('kategoriChart');
+
+        new Chart(kategoriCtx, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.KategoriAdlari)),
+                datasets: [{
+                    label: 'Parça Sayısı',
+                    data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.KategoriParcaSayilari)),
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    </script>
+}

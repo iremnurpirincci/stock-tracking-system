@@ -1,0 +1,240 @@
+@model StokTakipSistemi.ViewModels.UretilenSistemCreateViewModel
+
+@{
+    ViewData["Title"] = "Yeni Sistem Üret";
+}
+
+<div class="mb-4">
+    <div class="page-title">Yeni Sistem Üret</div>
+    <div class="page-subtitle">Parçaları birleştirerek yeni bir sistem oluşturun. Kullanılan parçalar stoktan otomatik düşülür.</div>
+</div>
+
+<form asp-action="Create" method="post" id="sistemForm">
+    <div asp-validation-summary="All" class="alert alert-danger mb-3" style="display:none" id="validationSummary"></div>
+
+    <div class="content-card mb-3">
+        <h6 class="fw-bold mb-3"><i class="bi bi-info-circle me-2"></i>Sistem Bilgileri</h6>
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="SistemAdi" class="label-title">Sistem Adı</label>
+                <input asp-for="SistemAdi" class="form-control" placeholder="Örn: Güneş Enerjisi Kontrol Ünitesi v1" />
+                <span asp-validation-for="SistemAdi" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="UretimTarihi" class="label-title">Üretim Tarihi</label>
+                <input name="UretimTarihi" type="date" class="form-control"
+                       value="@Model.UretimTarihi.ToString("yyyy-MM-dd")" />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="SatisFiyati" class="label-title">Satış Fiyatı (KDV Hariç)</label>
+                <input asp-for="SatisFiyati" class="form-control" type="number" min="0" step="0.01"
+                       placeholder="0.00" />
+                <span asp-validation-for="SatisFiyati" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="ParaBirimi" class="label-title">Para Birimi</label>
+                <select asp-for="ParaBirimi" class="form-select" asp-items="ViewBag.ParaBirimleri"></select>
+                <span asp-validation-for="ParaBirimi" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Aciklama" class="label-title">Açıklama</label>
+                <textarea asp-for="Aciklama" class="form-control" rows="3"
+                          placeholder="Sistem hakkında kısa açıklama"></textarea>
+                <span asp-validation-for="Aciklama" class="text-danger small"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-card mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold mb-0"><i class="bi bi-gear-wide-connected me-2"></i>Kullanılan Parçalar</h6>
+            <button type="button" class="btn btn-outline-dark btn-sm" onclick="parcaEkle()">
+                <i class="bi bi-plus-circle me-1"></i> Parça Ekle
+            </button>
+        </div>
+
+        <div id="parcaYokUyari" class="alert alert-info py-2">
+            <i class="bi bi-info-circle me-2"></i>Henüz parça eklenmedi. Yukarıdaki "Parça Ekle" butonuna tıklayın.
+        </div>
+
+        <div class="table-responsive" id="parcaTabloWrapper" style="display:none">
+            <table class="table table-hover align-middle mb-0 table-modern">
+                <thead>
+                    <tr>
+                        <th style="min-width:220px">Parça</th>
+                        <th>Mevcut Stok</th>
+                        <th>Birim Maliyet</th>
+                        <th style="width:120px">Adet</th>
+                        <th>Satır Toplamı</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="parcaListesi"></tbody>
+                <tfoot>
+                    <tr class="table-dark">
+                        <td colspan="4" class="text-end fw-bold">Toplam Üretim Maliyeti (KDV Hariç):</td>
+                        <td class="fw-bold fs-6" id="toplamMaliyet">0,00 TRY</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-dark">
+            <i class="bi bi-cpu me-1"></i> Sistemi Üret
+        </button>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Listeye Dön
+        </a>
+    </div>
+</form>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+
+    <script>
+        // Sunucudan gelen parça listesi
+        const tumParcalar = @Html.Raw(ViewBag.ParcaJsonList ?? "[]");
+        let parcaIndex = 0;
+
+        function parcaOptionsHtml() {
+            return tumParcalar
+                .map(p => `<option value="${p.id}">${p.ad}</option>`)
+                .join('');
+        }
+
+        function parcaEkle() {
+            const idx = parcaIndex++;
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>
+                    <select name="Parcalar[${idx}].ParcaID"
+                            class="form-select form-select-sm parca-select"
+                            onchange="parcaDegisti(this)" required>
+                        <option value="">Parça seçiniz</option>
+                        ${parcaOptionsHtml()}
+                    </select>
+                </td>
+                <td><span class="stok-bilgi text-muted small">—</span></td>
+                <td>
+                    <span class="birim-fiyat-goster">—</span>
+                    <input type="hidden" class="birim-fiyat-hidden" value="0" />
+                </td>
+                <td>
+                    <input type="number"
+                           name="Parcalar[${idx}].Adet"
+                           class="form-control form-control-sm adet-input"
+                           min="1" value="1"
+                           oninput="adetDegisti(this)" required />
+                </td>
+                <td><span class="satir-toplam fw-semibold">—</span></td>
+                <td>
+                    <button type="button" onclick="parcaKaldir(this)"
+                            class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </td>`;
+
+            document.getElementById('parcaListesi').appendChild(row);
+            guncelleGorunum();
+        }
+
+        function parcaKaldir(btn) {
+            btn.closest('tr').remove();
+            reindex();
+            toplamGuncelle();
+            guncelleGorunum();
+        }
+
+        function reindex() {
+            document.querySelectorAll('#parcaListesi tr').forEach((tr, i) => {
+                tr.querySelectorAll('[name^="Parcalar["]').forEach(el => {
+                    el.name = el.name.replace(/Parcalar\[\d+\]/, `Parcalar[${i}]`);
+                });
+            });
+        }
+
+        async function parcaDegisti(select) {
+            const id = select.value;
+            const row = select.closest('tr');
+
+            if (!id) {
+                row.querySelector('.stok-bilgi').textContent = '—';
+                row.querySelector('.birim-fiyat-goster').textContent = '—';
+                row.querySelector('.birim-fiyat-hidden').value = '0';
+                row.querySelector('.satir-toplam').textContent = '—';
+                toplamGuncelle();
+                return;
+            }
+
+            try {
+                const resp = await fetch(`/UretilenSistemler/GetParcaBilgi/${id}`);
+                if (!resp.ok) return;
+                const d = await resp.json();
+
+                row.querySelector('.stok-bilgi').textContent =
+                    `${d.stokMiktari} ${d.birimTipi}`;
+                row.querySelector('.birim-fiyat-goster').textContent =
+                    `${d.birimFiyat.toFixed(2)} TRY`;
+                row.querySelector('.birim-fiyat-hidden').value = d.birimFiyat;
+
+                // Stok yetersizse uyarı rengi
+                const adet = parseInt(row.querySelector('.adet-input').value) || 1;
+                const stokEl = row.querySelector('.stok-bilgi');
+                stokEl.className = d.stokMiktari < adet
+                    ? 'stok-bilgi small text-danger fw-bold'
+                    : 'stok-bilgi small text-muted';
+
+                hesaplaSatir(row);
+            } catch (e) { /* sessiz hata */ }
+        }
+
+        function adetDegisti(input) {
+            const row = input.closest('tr');
+            const fiyat = parseFloat(row.querySelector('.birim-fiyat-hidden').value) || 0;
+            const adet = parseInt(input.value) || 0;
+            const stokEl = row.querySelector('.stok-bilgi');
+
+            // Stok miktarını metnin rakamından çek
+            const stokText = stokEl.textContent.trim();
+            const stokSayisi = parseInt(stokText) || 999999;
+            stokEl.className = adet > stokSayisi
+                ? 'stok-bilgi small text-danger fw-bold'
+                : 'stok-bilgi small text-muted';
+
+            hesaplaSatir(row);
+        }
+
+        function hesaplaSatir(row) {
+            const fiyat = parseFloat(row.querySelector('.birim-fiyat-hidden').value) || 0;
+            const adet = parseInt(row.querySelector('.adet-input').value) || 0;
+            row.querySelector('.satir-toplam').textContent =
+                fiyat > 0 && adet > 0
+                    ? (fiyat * adet).toFixed(2) + ' TRY'
+                    : '—';
+            toplamGuncelle();
+        }
+
+        function toplamGuncelle() {
+            let toplam = 0;
+            document.querySelectorAll('.satir-toplam').forEach(el => {
+                const val = parseFloat(el.textContent.replace(' TRY', '').replace(',', '.'));
+                if (!isNaN(val)) toplam += val;
+            });
+            document.getElementById('toplamMaliyet').textContent =
+                toplam.toLocaleString('tr-TR', { minimumFractionDigits: 2 }) + ' TRY';
+        }
+
+        function guncelleGorunum() {
+            const satirSayisi = document.querySelectorAll('#parcaListesi tr').length;
+            document.getElementById('parcaYokUyari').style.display = satirSayisi === 0 ? '' : 'none';
+            document.getElementById('parcaTabloWrapper').style.display = satirSayisi === 0 ? 'none' : '';
+        }
+    </script>
+}

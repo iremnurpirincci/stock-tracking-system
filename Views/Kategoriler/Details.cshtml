@@ -1,0 +1,35 @@
+@model StokTakipSistemi.Models.Kategori
+
+@{
+    ViewData["Title"] = "Kategori Detayı";
+}
+
+<div class="mb-4">
+    <div class="page-title">Kategori Detayı</div>
+    <div class="page-subtitle">Kategoriye ait detay bilgileri görüntüleniyor.</div>
+</div>
+
+<div class="content-card">
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="label-title">Kategori Adı</div>
+            <div class="fs-5 fw-semibold">@Model.KategoriAdi</div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="label-title">Açıklama</div>
+            <div>@(string.IsNullOrWhiteSpace(Model.Aciklama) ? "-" : Model.Aciklama)</div>
+        </div>
+    </div>
+
+    <hr class="my-4" />
+
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.KategoriID" class="btn btn-warning text-white">
+            <i class="bi bi-pencil-square me-1"></i> Düzenle
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Listeye Dön
+        </a>
+    </div>
+</div>

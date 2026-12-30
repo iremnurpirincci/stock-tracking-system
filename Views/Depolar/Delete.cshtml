@@ -1,0 +1,37 @@
+@model StokTakipSistemi.Models.Depo
+
+@{
+    ViewData["Title"] = "Depo Sil";
+}
+
+<div class="mb-4">
+    <div class="page-title text-danger">Depo Sil</div>
+    <div class="page-subtitle">Bu işlem geri alınamaz. Lütfen dikkatli olun.</div>
+</div>
+
+<div class="content-card border-start border-4 border-danger">
+    <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        Bu depoyu silmek istediğinize emin misiniz?
+    </div>
+
+    <div class="mb-3">
+        <div class="label-title">Depo Adı</div>
+        <div class="fs-5 fw-semibold">@Model.DepoAdi</div>
+    </div>
+
+    <div class="mb-3">
+        <div class="label-title">Sorumlu Kişi</div>
+        <div>@(string.IsNullOrWhiteSpace(Model.SorumluKisi) ? "-" : Model.SorumluKisi)</div>
+    </div>
+
+    <form asp-action="Delete" method="post" class="d-flex gap-2">
+        <input type="hidden" asp-for="DepoID" />
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash me-1"></i> Sil
+        </button>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-x-circle me-1"></i> Vazgeç
+        </a>
+    </form>
+</div>

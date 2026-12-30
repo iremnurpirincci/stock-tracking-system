@@ -1,0 +1,84 @@
+@model IEnumerable<StokTakipSistemi.Models.StokHareketleri>
+
+@{
+    ViewData["Title"] = "Stok Hareketleri";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <div class="page-title">Stok Hareketleri</div>
+        <div class="page-subtitle">Parçalara ait tüm stok giriş ve çıkış işlemlerini yönetin.</div>
+    </div>
+    <div>
+        <a asp-action="Create" class="btn btn-dark">
+            <i class="bi bi-plus-circle me-1"></i> Yeni Hareket
+        </a>
+    </div>
+</div>
+
+@if (TempData["AnomalyUyarisi"] != null)
+{
+    <div class="alert alert-warning shadow-sm">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i><strong>Olağandışı stok çıkışı tespit edildi.</strong> @TempData["AnomalyUyarisi"]
+    </div>
+}
+
+@if (TempData["BasariMesaji"] != null)
+{
+    <div class="alert alert-success shadow-sm">
+        <i class="bi bi-check-circle me-2"></i>@TempData["BasariMesaji"]
+    </div>
+}
+
+<div class="content-card">
+    @if (Model == null || !Model.Any())
+    {
+        <div class="empty-state">
+            <i class="bi bi-arrow-left-right"></i>
+            <h5>Henüz stok hareketi bulunmuyor</h5>
+            <p>İlk stok hareketini ekleyerek başlayabilirsiniz.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive table-modern">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Parça</th>
+                        <th>Hareket Tipi</th>
+                        <th>Miktar</th>
+                        <th>Referans No</th>
+                        <th>Açıklama</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var hareket in Model)
+                    {
+                        <tr>
+                            <td>@hareket.HareketTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@(hareket.Parca?.ParcaAdi ?? "-")</td>
+                            <td>@hareket.HareketTipi</td>
+                            <td>
+                            @if (hareket.HareketTipi == "Giriş" || hareket.HareketTipi == "İade")
+                            {
+                                <span class="text-success fw-bold">+@hareket.Miktar</span>
+                            }
+                            else if(hareket.HareketTipi == "Üretime Çıkış" || hareket.HareketTipi == "Hurda / Fire")
+                            {
+                                <span class="text-danger fw-bold">-@hareket.Miktar</span>
+                            }
+                            else{
+                                <span class="text fw-bold">@hareket.Miktar</span>
+                            }
+                            </td>
+                            <td>@(string.IsNullOrWhiteSpace(hareket.ReferansNo) ? "-" : hareket.ReferansNo)</td>
+                            <td>@(string.IsNullOrWhiteSpace(hareket.Aciklama) ? "-" : hareket.Aciklama)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

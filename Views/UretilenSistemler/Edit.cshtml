@@ -1,0 +1,121 @@
+@model StokTakipSistemi.ViewModels.UretilenSistemEditViewModel
+
+@{
+    ViewData["Title"] = "Sistem Düzenle";
+}
+
+<div class="mb-4">
+    <div class="page-title">Sistem Düzenle</div>
+    <div class="page-subtitle">Sistem bilgilerini ve durumunu güncelleyin. Parça listesi değiştirilemez.</div>
+</div>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="UretilenSistemID" />
+    <input type="hidden" asp-for="EskiDurum" />
+    <input type="hidden" asp-for="ParcalarIadeEdildi" />
+
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
+
+    <div class="content-card mb-3">
+        <h6 class="fw-bold mb-3"><i class="bi bi-info-circle me-2"></i>Sistem Bilgileri</h6>
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="SistemAdi" class="label-title">Sistem Adı</label>
+                <input asp-for="SistemAdi" class="form-control" />
+                <span asp-validation-for="SistemAdi" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label class="label-title">Mevcut Toplam Maliyet</label>
+                <input type="text" class="form-control" readonly
+                       value="@Model.ToplamMaliyet.ToString("N2") TRY" />
+                <div class="text-muted small mt-1">Üretim anındaki maliyet — değiştirilemez.</div>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="SatisFiyati" class="label-title">Satış Fiyatı (KDV Hariç)</label>
+                <input asp-for="SatisFiyati" class="form-control" type="number" min="0" step="0.01" />
+                <span asp-validation-for="SatisFiyati" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="ParaBirimi" class="label-title">Para Birimi</label>
+                <select asp-for="ParaBirimi" class="form-select" asp-items="ViewBag.ParaBirimleri"></select>
+                <span asp-validation-for="ParaBirimi" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Aciklama" class="label-title">Açıklama</label>
+                <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Aciklama" class="text-danger small"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-card mb-3">
+        <h6 class="fw-bold mb-3"><i class="bi bi-flag me-2"></i>Durum Güncelleme</h6>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="Durum" class="label-title">Durum</label>
+                <select asp-for="Durum" class="form-select" asp-items="ViewBag.DurumListesi"
+                        id="durumSelect" onchange="durumDegisti()">
+                </select>
+                <span asp-validation-for="Durum" class="text-danger small"></span>
+            </div>
+        </div>
+
+        @if (!Model.ParcalarIadeEdildi)
+        {
+            <div id="iadePanel" class="mt-3 alert alert-warning" style="display:none">
+                <div class="form-check">
+                    <input type="checkbox" asp-for="IadeEt" class="form-check-input" id="iadeEtCheck" />
+                    <label asp-for="IadeEt" class="form-check-label fw-semibold">
+                        Parçaları stoğa iade et
+                    </label>
+                </div>
+                <div class="small text-secondary mt-1">
+                    İşaretlenirse, bu sistemde kullanılan tüm parçalar ilgili miktarlarda stoğa geri eklenir
+                    ve Stok Hareketleri'ne "İade" kaydı düşülür. Bu işlem geri alınamaz.
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="mt-3 alert alert-secondary py-2">
+                <i class="bi bi-check-circle me-2"></i>
+                Bu sistemin parçaları daha önce stoğa iade edilmiştir. Tekrar iade yapılamaz.
+            </div>
+        }
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-dark">
+            <i class="bi bi-save me-1"></i> Kaydet
+        </button>
+        <a asp-action="Details" asp-route-id="@Model.UretilenSistemID" class="btn btn-outline-info">
+            <i class="bi bi-eye me-1"></i> Detay
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Listeye Dön
+        </a>
+    </div>
+</form>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        function durumDegisti() {
+            const secilenDurum = document.getElementById('durumSelect').value;
+            const eskiDurum = '@Model.EskiDurum';
+            const iadePanel = document.getElementById('iadePanel');
+
+            if (iadePanel) {
+                iadePanel.style.display =
+                    (secilenDurum === 'İptal' && eskiDurum !== 'İptal') ? '' : 'none';
+            }
+        }
+
+        // Sayfa yüklendiğinde duruma göre paneli ayarla
+        durumDegisti();
+    </script>
+}

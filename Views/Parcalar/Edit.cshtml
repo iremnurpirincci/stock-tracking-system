@@ -1,0 +1,111 @@
+@model StokTakipSistemi.Models.Parca
+
+@{
+    ViewData["Title"] = "Parça Güncelle";
+}
+
+<div class="mb-4">
+    <div class="page-title">Parça Güncelle</div>
+    <div class="page-subtitle">Mevcut parça bilgilerini düzenleyebilirsiniz.</div>
+</div>
+
+<div class="content-card">
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="ParcaID" />
+        <input type="hidden" asp-for="OlusturmaTarihi" />
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="ParcaKodu" class="label-title">Parça Kodu</label>
+                <input asp-for="ParcaKodu" class="form-control" />
+                <span asp-validation-for="ParcaKodu" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="ParcaAdi" class="label-title">Parça Adı</label>
+                <input asp-for="ParcaAdi" class="form-control" />
+                <span asp-validation-for="ParcaAdi" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="KategoriID" class="label-title">Kategori</label>
+                <select asp-for="KategoriID" class="form-select" asp-items="ViewBag.KategoriID">
+                    <option value="">Kategori seçiniz</option>
+                </select>
+                <span asp-validation-for="KategoriID" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="TedarikciID" class="label-title">Tedarikçi</label>
+                <select asp-for="TedarikciID" class="form-select" asp-items="ViewBag.TedarikciID">
+                    <option value="">Tedarikçi seçiniz</option>
+                </select>
+                <span asp-validation-for="TedarikciID" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="DepoID" class="label-title">Depo</label>
+                <select asp-for="DepoID" class="form-select" asp-items="ViewBag.DepoID">
+                    <option value="">Depo seçiniz</option>
+                </select>
+                <span asp-validation-for="DepoID" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="BirimFiyat" class="label-title">Birim Fiyat</label>
+                <input asp-for="BirimFiyat" class="form-control" />
+                <span asp-validation-for="BirimFiyat" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="StokMiktari" class="label-title">Stok Miktarı</label>
+                <input asp-for="StokMiktari" class="form-control" />
+                <span asp-validation-for="StokMiktari" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="KritikEsik" class="label-title">Kritik Eşik</label>
+                <input asp-for="KritikEsik" class="form-control" />
+                <span asp-validation-for="KritikEsik" class="text-danger small"></span>
+            </div>
+
+            <select asp-for="BirimTipi" class="form-select" asp-items="ViewBag.BirimTipi">
+                <option value="">Birim seçiniz</option>
+            </select>
+
+            <div class="col-md-6">
+                <label asp-for="RafKonumu" class="label-title">Raf Konumu</label>
+                <input asp-for="RafKonumu" class="form-control" />
+                <span asp-validation-for="RafKonumu" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Aciklama" class="label-title">Açıklama</label>
+                <textarea asp-for="Aciklama" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Aciklama" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12">
+                <div class="form-check mt-2">
+                    <input asp-for="AktifMi" class="form-check-input" />
+                    <label asp-for="AktifMi" class="form-check-label">Aktif parça</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-warning text-white">
+                <i class="bi bi-pencil-square me-1"></i> Güncelle
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Listeye Dön
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

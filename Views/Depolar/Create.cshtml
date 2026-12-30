@@ -1,0 +1,62 @@
+@model StokTakipSistemi.Models.Depo
+
+@{
+    ViewData["Title"] = "Yeni Depo";
+}
+
+<div class="mb-4">
+    <div class="page-title">Yeni Depo Ekle</div>
+    <div class="page-subtitle">Sistemde kullanılacak yeni depo veya stok alanını tanımlayın.</div>
+</div>
+
+<div class="content-card">
+    <form asp-action="Create" method="post">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="DepoAdi" class="label-title">Depo Adı</label>
+                <input asp-for="DepoAdi" class="form-control" placeholder="Örn: Ana Depo" />
+                <span asp-validation-for="DepoAdi" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="SorumluKisi" class="label-title">Sorumlu Kişi</label>
+                <input asp-for="SorumluKisi" class="form-control" placeholder="Örn: Mehmet Yılmaz" />
+                <span asp-validation-for="SorumluKisi" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Telefon" class="label-title">Telefon</label>
+                <input asp-for="Telefon" class="form-control" placeholder="Örn: 0224 123 45 67" />
+                <span asp-validation-for="Telefon" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6 d-flex align-items-end">
+                <div class="form-check mt-4">
+                    <input asp-for="AktifMi" class="form-check-input" />
+                    <label asp-for="AktifMi" class="form-check-label">Aktif depo</label>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Adres" class="label-title">Adres / Lokasyon Açıklaması</label>
+                <textarea asp-for="Adres" class="form-control" rows="4" placeholder="Depo adresi veya lokasyon açıklaması"></textarea>
+                <span asp-validation-for="Adres" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-dark">
+                <i class="bi bi-save me-1"></i> Kaydet
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Listeye Dön
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

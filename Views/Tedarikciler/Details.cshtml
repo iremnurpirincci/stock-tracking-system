@@ -1,0 +1,69 @@
+@model StokTakipSistemi.Models.Tedarikci
+
+@{
+    ViewData["Title"] = "Tedarikçi Detayı";
+}
+
+<div class="mb-4">
+    <div class="page-title">Tedarikçi Detayı</div>
+    <div class="page-subtitle">Tedarikçiye ait detay bilgiler görüntüleniyor.</div>
+</div>
+
+<div class="content-card">
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="label-title">Firma Adı</div>
+            <div class="fs-5 fw-semibold">@Model.FirmaAdi</div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="label-title">Yetkili Adı</div>
+            <div>@(string.IsNullOrWhiteSpace(Model.YetkiliAdi) ? "-" : Model.YetkiliAdi)</div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="label-title">Telefon</div>
+            <div>@(string.IsNullOrWhiteSpace(Model.Telefon) ? "-" : Model.Telefon)</div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="label-title">E-Posta</div>
+            <div>@(string.IsNullOrWhiteSpace(Model.Email) ? "-" : Model.Email)</div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="label-title">Vergi No</div>
+            <div>@(string.IsNullOrWhiteSpace(Model.VergiNo) ? "-" : Model.VergiNo)</div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="label-title">Durum</div>
+            <div>
+                @if (Model.AktifMi)
+                {
+                    <span class="badge-soft-success">Aktif</span>
+                }
+                else
+                {
+                    <span class="badge-soft-danger">Pasif</span>
+                }
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="label-title">Adres</div>
+            <div>@(string.IsNullOrWhiteSpace(Model.Adres) ? "-" : Model.Adres)</div>
+        </div>
+    </div>
+
+    <hr class="my-4" />
+
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.TedarikciID" class="btn btn-warning text-white">
+            <i class="bi bi-pencil-square me-1"></i> Düzenle
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Listeye Dön
+        </a>
+    </div>
+</div>

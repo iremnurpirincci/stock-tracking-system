@@ -1,0 +1,84 @@
+@model IEnumerable<StokTakipSistemi.Models.Tedarikci>
+
+@{
+    ViewData["Title"] = "Tedarikçiler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <div class="page-title">Tedarikçi Yönetimi</div>
+        <div class="page-subtitle">Parça ve malzeme temin edilen firmaları yönetin.</div>
+    </div>
+    <div>
+        <a asp-action="Create" class="btn btn-dark">
+            <i class="bi bi-plus-circle me-1"></i> Yeni Tedarikçi
+        </a>
+    </div>
+</div>
+
+@if (TempData["BasariMesaji"] != null)
+{
+    <div class="alert alert-success shadow-sm">
+        <i class="bi bi-check-circle me-2"></i>@TempData["BasariMesaji"]
+    </div>
+}
+
+<div class="content-card">
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <i class="bi bi-truck"></i>
+            <h5>Henüz tedarikçi bulunmuyor</h5>
+            <p>İlk tedarikçiyi ekleyerek başlayabilirsiniz.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive table-modern">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Firma Adı</th>
+                        <th>Yetkili</th>
+                        <th>Telefon</th>
+                        <th>E-Posta</th>
+                        <th>Durum</th>
+                        <th class="text-center">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var tedarikci in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@tedarikci.FirmaAdi</td>
+                            <td>@(string.IsNullOrWhiteSpace(tedarikci.YetkiliAdi) ? "-" : tedarikci.YetkiliAdi)</td>
+                            <td>@(string.IsNullOrWhiteSpace(tedarikci.Telefon) ? "-" : tedarikci.Telefon)</td>
+                            <td>@(string.IsNullOrWhiteSpace(tedarikci.Email) ? "-" : tedarikci.Email)</td>
+                            <td>
+                                @if (tedarikci.AktifMi)
+                                {
+                                    <span class="badge-soft-success">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-soft-danger">Pasif</span>
+                                }
+                            </td>
+                            <td class="text-center action-buttons">
+                                <a asp-action="Details" asp-route-id="@tedarikci.TedarikciID" class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@tedarikci.TedarikciID" class="btn btn-sm btn-outline-warning">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@tedarikci.TedarikciID" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

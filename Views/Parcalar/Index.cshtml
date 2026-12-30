@@ -1,0 +1,151 @@
+@model IEnumerable<StokTakipSistemi.Models.Parca>
+
+@{
+    ViewData["Title"] = "Parçalar";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <div class="page-title">Parça Yönetimi</div>
+        <div class="page-subtitle">Otomotiv üretiminde kullanılan parçaları yönetin.</div>
+    </div>
+    <div>
+        <a asp-action="Create" class="btn btn-dark">
+            <i class="bi bi-plus-circle me-1"></i> Yeni Parça
+        </a>
+    </div>
+</div>
+
+@if (TempData["BasariMesaji"] != null)
+{
+    <div class="alert alert-success shadow-sm">
+        <i class="bi bi-check-circle me-2"></i>@TempData["BasariMesaji"]
+    </div>
+}
+
+<div class="content-card">
+    <form method="get" asp-action="Index" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <label class="label-title">Arama</label>
+            <input type="text" name="aramaMetni" value="@ViewBag.AramaMetni" class="form-control" placeholder="Parça adı veya kodu ara" />
+        </div>
+
+        <div class="col-md-4">
+            <label class="label-title">Kategori</label>
+            <select name="kategoriId" class="form-select" asp-items="ViewBag.Kategoriler">
+                <option value="">Tüm kategoriler</option>
+            </select>
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" name="sadeceAktif" value="true" @(ViewBag.SadeceAktif ? "checked" : "") />
+                <label class="form-check-label">Sadece aktif</label>
+            </div>
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end gap-2">
+            <button type="submit" class="btn btn-dark w-100">
+                <i class="bi bi-search me-1"></i> Filtrele
+            </button>
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+            <a asp-action="Index" class="btn btn-outline-secondary w-100">
+                <i class="bi bi-arrow-counterclockwise me-1"></i> Temizle
+            </a>
+        </div>
+    </form>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <i class="bi bi-gear-wide-connected"></i>
+            <h5>Kayıt bulunamadı</h5>
+            <p>Arama veya filtre sonucunda eşleşen parça bulunamadı.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive table-modern">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Parça Kodu</th>
+                        <th>Parça Adı</th>
+                        <th>Kategori</th>
+                        <th>Tedarikçi</th>
+                        <th>Depo</th>
+                        <th>Stok</th>
+                        <th>Kritik Eşik</th>
+                        <th>Raf</th>
+                        <th>Kayıt Durumu</th>
+                        <th>Stok Durumu</th>
+                        <th class="text-center">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var parca in Model)
+                    {
+                        var stokDurumu = "Normal";
+                        var badgeClass = "badge-soft-success";
+                        var ikon = "bi-check-circle-fill";
+
+                        if (parca.StokMiktari == 0)
+                        {
+                            stokDurumu = "Stok Yok";
+                            badgeClass = "badge-soft-danger";
+                            ikon = "bi-x-circle-fill";
+                        }
+                        else if (parca.StokMiktari <= parca.KritikEsik)
+                        {
+                            stokDurumu = "Kritik";
+                            badgeClass = "badge-soft-warning";
+                            ikon = "bi-exclamation-triangle-fill";
+                        }
+
+                        <tr>
+                            <td class="fw-semibold">@parca.ParcaKodu</td>
+                            <td>@parca.ParcaAdi</td>
+                            <td>@(parca.Kategori?.KategoriAdi ?? "-")</td>
+                            <td>@(parca.Tedarikci?.FirmaAdi ?? "-")</td>
+                            <td>@(parca.Depo?.DepoAdi ?? "-")</td>
+                            <td>@parca.StokMiktari @parca.BirimTipi</td>
+                            <td>@parca.KritikEsik</td>
+                            <td>@(string.IsNullOrWhiteSpace(parca.RafKonumu) ? "-" : parca.RafKonumu)</td>
+
+                            <td>
+                                @if (parca.AktifMi)
+                                {
+                                    <span class="badge-soft-success">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-soft-danger">Pasif</span>
+                                }
+                            </td>
+
+                            <td class="text-center">
+                                <span class="@badgeClass d-inline-flex align-items-center gap-1 px-2 py-1">
+                                    <i class="bi @ikon me-1"></i>@stokDurumu
+                                </span>
+                            </td>
+
+                            <td class="text-center action-buttons d-flex-content-center gap-1">
+                                <a asp-action="Details" asp-route-id="@parca.ParcaID" class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@parca.ParcaID" class="btn btn-sm btn-outline-warning">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@parca.ParcaID" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,191 @@
+@model StokTakipSistemi.Models.UretilenSistem
+
+@{
+    ViewData["Title"] = "Sistem Detayı";
+    var kar = Model.SatisFiyati > 0 ? Model.SatisFiyati - Model.ToplamMaliyet : (decimal?)null;
+    var karMarji = kar.HasValue && Model.SatisFiyati > 0
+        ? (kar.Value / Model.SatisFiyati) * 100 : (decimal?)null;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <div class="page-title">@Model.SistemAdi</div>
+        <div class="page-subtitle">Üretim Tarihi: @Model.UretimTarihi.ToString("dd MMMM yyyy")</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.UretilenSistemID" class="btn btn-outline-warning">
+            <i class="bi bi-pencil-square me-1"></i> Düzenle
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Listeye Dön
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="content-card text-center">
+            <div class="text-muted small mb-1">Toplam Maliyet</div>
+            <div class="fs-4 fw-bold">@Model.ToplamMaliyet.ToString("N2")</div>
+            <div class="text-muted small">TRY (KDV Hariç)</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="content-card text-center">
+            <div class="text-muted small mb-1">Satış Fiyatı</div>
+            <div class="fs-4 fw-bold">
+                @(Model.SatisFiyati > 0 ? Model.SatisFiyati.ToString("N2") : "—")
+            </div>
+            <div class="text-muted small">@Model.ParaBirimi (KDV Hariç)</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="content-card text-center">
+            <div class="text-muted small mb-1">Birim Kâr</div>
+            @if (kar.HasValue)
+            {
+                <div class="fs-4 fw-bold @(kar.Value >= 0 ? "text-success" : "text-danger")">
+                    @(kar.Value >= 0 ? "+" : "")@kar.Value.ToString("N2")
+                </div>
+                <div class="text-muted small">Marj: %@karMarji!.Value.ToString("N1")</div>
+            }
+            else
+            {
+                <div class="fs-4 fw-bold text-muted">—</div>
+                <div class="text-muted small">Satış fiyatı girilmemiş</div>
+            }
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="content-card text-center">
+            <div class="text-muted small mb-1">Durum</div>
+            @{
+                string durumClass = Model.Durum switch
+                {
+                    "Satıldı" => "badge-soft-success",
+                    "İptal" => "badge-soft-danger",
+                    "Stokta" => "badge-soft-warning",
+                    _ => "badge badge-secondary"
+                };
+            }
+            <div class="mt-2">
+                <span class="@durumClass fs-6">@Model.Durum</span>
+            </div>
+            <div class="text-muted small mt-1">Kayıt: @Model.OlusturmaTarihi.ToString("dd.MM.yyyy")</div>
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Aciklama))
+{
+    <div class="content-card mb-4">
+        <h6 class="fw-bold mb-2"><i class="bi bi-chat-text me-2"></i>Açıklama</h6>
+        <p class="mb-0 text-secondary">@Model.Aciklama</p>
+    </div>
+}
+
+<div class="content-card mb-4">
+    <h6 class="fw-bold mb-3"><i class="bi bi-gear-wide-connected me-2"></i>Kullanılan Parçalar</h6>
+    @if (Model.SistemParcalar == null || !Model.SistemParcalar.Any())
+    {
+        <p class="text-muted">Parça kaydı bulunamadı.</p>
+    }
+    else
+    {
+        <div class="table-responsive table-modern">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Parça Adı</th>
+                        <th>Adet</th>
+                        <th>Birim Maliyet (Snapshot)</th>
+                        <th>Satır Toplamı</th>
+                        <th>Güncel Birim Fiyat</th>
+                        <th>Fiyat Farkı</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var sp in Model.SistemParcalar)
+                    {
+                        var farkli = sp.Parca != null && sp.Parca.BirimFiyat != sp.BirimMaliyet;
+                        var fark = sp.Parca != null ? sp.Parca.BirimFiyat - sp.BirimMaliyet : 0;
+                        <tr>
+                            <td class="fw-semibold">@(sp.Parca?.ParcaAdi ?? "—")</td>
+                            <td>@sp.Adet</td>
+                            <td>@sp.BirimMaliyet.ToString("N2") TRY</td>
+                            <td class="fw-semibold">@sp.SatirToplami.ToString("N2") TRY</td>
+                            <td>
+                                @if (sp.Parca != null)
+                                {
+                                    @sp.Parca.BirimFiyat.ToString("N2")
+                                    <span class="text-muted small"> TRY</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td>
+                                @if (sp.Parca != null && farkli)
+                                {
+                                    <span class="@(fark > 0 ? "text-danger" : "text-success") small fw-semibold">
+                                        @(fark > 0 ? "▲ +" : "▼ ")@fark.ToString("N2")
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">—</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot class="table-dark">
+                    <tr>
+                        <td colspan="3" class="text-end fw-bold">Toplam Üretim Maliyeti</td>
+                        <td class="fw-bold">@Model.ToplamMaliyet.ToString("N2") TRY</td>
+                        <td colspan="2"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <p class="text-muted small mt-2 mb-0">
+            <i class="bi bi-info-circle me-1"></i>
+            "Birim Maliyet (Snapshot)" üretim anındaki fiyatı gösterir. Kâr analizi bu değerler üzerinden hesaplanır.
+        </p>
+    }
+</div>
+
+<div class="content-card">
+    <h6 class="fw-bold mb-3"><i class="bi bi-clock-history me-2"></i>İşlem Geçmişi</h6>
+    @if (Model.Loglar == null || !Model.Loglar.Any())
+    {
+        <p class="text-muted">İşlem kaydı bulunamadı.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Aksiyon</th>
+                        <th>Açıklama</th>
+                        <th>Kullanıcı</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var log in Model.Loglar)
+                    {
+                        <tr>
+                            <td class="text-muted small">@log.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td><span class="badge bg-dark">@log.Aksiyon</span></td>
+                            <td class="small">@log.Aciklama</td>
+                            <td class="small text-muted">@log.KullaniciAdi</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,41 @@
+@model StokTakipSistemi.Models.Kategori
+
+@{
+    ViewData["Title"] = "Yeni Kategori";
+}
+
+<div class="mb-4">
+    <div class="page-title">Yeni Kategori Ekle</div>
+    <div class="page-subtitle">Sistemde kullanılacak yeni parça kategorisini tanımlayın.</div>
+</div>
+
+<div class="content-card">
+    <form asp-action="Create" method="post">
+        <div class="mb-3">
+            <label asp-for="KategoriAdi" class="label-title">Kategori Adı</label>
+            <input asp-for="KategoriAdi" class="form-control" placeholder="Örn: Bağlantı Elemanları" />
+            <span asp-validation-for="KategoriAdi" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Aciklama" class="label-title">Açıklama</label>
+            <textarea asp-for="Aciklama" class="form-control" rows="4" placeholder="Kategori hakkında kısa açıklama giriniz"></textarea>
+            <span asp-validation-for="Aciklama" class="text-danger small"></span>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-dark">
+                <i class="bi bi-save me-1"></i> Kaydet
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Listeye Dön
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
