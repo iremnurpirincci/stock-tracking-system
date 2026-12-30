@@ -66,3 +66,7 @@ E-posta uyarısı isteğe bağlıdır. Açmak için `EmailAyarlari:GondericiEmai
 
 - İş kuralları controller sınıflarındadır, ayrı bir servis katmanı yoktur.
 - Otomatik test bulunmaz.
+
+## Lisans
+
+[MIT](LICENSE)
